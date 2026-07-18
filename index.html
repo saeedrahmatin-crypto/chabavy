@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>کاربرگ 11 - مقایسه انرژی ها</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: #eef4ff;
+    min-height: 100vh;
+    direction: rtl;
+    overflow-x: hidden;
+  }
+
+  #splash {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a237e, #1565c0);
+    padding: 16px;
+  }
+
+  .splash-card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    padding: 24px 16px;
+    text-align: center;
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+
+  .splash-card h1 {
+    font-size: clamp(1.2rem, 4vw, 1.9rem);
+    margin-bottom: 10px;
+  }
+
+  .designer {
+    font-size: clamp(1.7rem, 7vw, 3.2rem);
+    font-weight: 900;
+    color: #ffd54f;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    margin-bottom: 18px;
+    line-height: 1.9;
+  }
+
+  #nameInput {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    text-align: center;
+    margin-bottom: 12px;
+    outline: none;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: #ffd54f;
+    color: #1a237e;
+  }
+
+  #game {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 10px 8px 20px;
+  }
+
+  .header {
+    background: #1a237e;
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+
+  .player-box {
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .score-box,
+  .timer-box {
+    background: #fff;
+    color: #1a237e;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-weight: 900;
+    white-space: nowrap;
+    font-size: 0.95rem;
+  }
+
+  .timer-box.warning {
+    background: #ef5350;
+    color: #fff;
+    animation: pulse 0.7s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .helper-bar {
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    color: #1a237e;
+    font-size: 0.88rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    line-height: 1.8;
+  }
+
+  .chips-area {
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .chips-title {
+    color: #1a237e;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .chip {
+    background: #e3f2fd;
+    border: 2px solid #1565c0;
+    color: #1a237e;
+    padding: 7px 10px;
+    border-radius: 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: 0.2s;
+  }
+
+  .chip.selected {
+    background: #1565c0;
+    color: #fff;
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.18);
+  }
+
+  .chip.used {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: #fff;
+  }
+
+ table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fff;
+}
+th:first-child,
+td:first-child {
+  width: 20%;
+}
+
+th:nth-child(2),
+td:nth-child(2),
+th:nth-child(3),
+td:nth-child(3) {
+  width: 40%;
+}
+
+
+  th {
+    background: #1a237e;
+    color: #fff;
+    padding: 8px 6px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  td {
+    border: 1px solid #e3e8f0;
+    padding: 6px;
+    vertical-align: top;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  td:first-child {
+    background: #e8eaf6;
+    color: #1a237e;
+    font-weight: 700;
+    width: 105px;
+  }
+
+  .drop-zone {
+    min-height: 58px;
+    border: 2px dashed #90caf9;
+    background: #f8fbff;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .drop-zone.over,
+  .drop-zone.active {
+    background: #e3f2fd;
+    border-color: #1565c0;
+  }
+
+  .placed-chip {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .placed-chip.correct {
+    background: #c8e6c9;
+    color: #1b5e20;
+    border: 1px solid #43a047;
+  }
+
+  .feedback {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    z-index: 999;
+    pointer-events: none;
+    animation: pop 0.9s forwards;
+  }
+
+  @keyframes pop {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+    50% { transform: translate(-50%, -50%) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .banner {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 24px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    z-index: 1000;
+    text-align: center;
+    max-width: 92vw;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    animation: slideDown 0.25s, slideUp 0.25s 1.9s;
+  }
+
+  .banner.good {
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+  }
+
+  .banner.bad {
+    background: linear-gradient(135deg, #ef5350, #d32f2f);
+  }
+
+  @keyframes slideDown {
+    from { top: -60px; opacity: 0; }
+    to { top: 12px; opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { top: 12px; opacity: 1; }
+    to { top: -60px; opacity: 0; }
+  }
+
+  .flash-red {
+    animation: flashRed 0.45s;
+  }
+
+  @keyframes flashRed {
+    0%, 100% { background: #eef4ff; }
+    50% { background: #ffcdd2; }
+  }
+
+  #winScreen,
+  #loseScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 18px;
+  }
+
+  #winScreen.show,
+  #loseScreen.show {
+    display: flex;
+  }
+
+  #winScreen {
+    background: linear-gradient(135deg, #1a237e, #6a1b9a, #ad1457);
+    overflow: hidden;
+  }
+
+  .win-decor {
+    font-size: clamp(2rem, 9vw, 4rem);
+    margin-bottom: 8px;
+  }
+
+  .trophy-box {
+    font-size: clamp(3rem, 12vw, 5rem);
+    margin-bottom: 8px;
+    animation: trophyBounce 1.1s infinite;
+  }
+
+  @keyframes trophyBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .win-title {
+    color: #ffd54f;
+    font-size: clamp(1.8rem, 8vw, 3.6rem);
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .win-score {
+    color: #fff;
+    font-size: clamp(1rem, 4vw, 1.6rem);
+    margin-bottom: 8px;
+    line-height: 1.8;
+  }
+
+  .win-msg {
+    color: #ffe4f1;
+    font-size: clamp(0.95rem, 4vw, 1.3rem);
+    margin-bottom: 18px;
+    line-height: 1.9;
+  }
+
+  .win-btn {
+    background: #ffd54f;
+    color: #1a237e;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 26px;
+    font-size: 1rem;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  #loseScreen {
+    background: rgba(0, 0, 0, 0.86);
+    color: #fff;
+  }
+
+  #loseScreen h2 {
+    color: #ff6b6b;
+    margin: 10px 0;
+    font-size: 2rem;
+  }
+
+  #loseScreen p {
+    margin-bottom: 16px;
+    line-height: 1.9;
+    font-size: 1.05rem;
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    z-index: 2100;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    from { transform: translateY(0) rotate(0); opacity: 1; }
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .float-emoji {
+    position: fixed;
+    z-index: 2100;
+    pointer-events: none;
+    font-size: 2.2rem;
+    animation: floatUp linear forwards;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to { transform: translateY(-80vh) scale(1.4); opacity: 0; }
+  }
+@media (max-width: 640px) {
+  #game {
+    padding: 8px 6px 16px;
+  }
+
+  .header {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .score-box,
+  .timer-box {
+    width: 100%;
+  }
+
+  .chip {
+    font-size: 0.77rem;
+    padding: 6px 9px;
+  }
+
+  td {
+    padding: 4px;
+    font-size: 0.8rem;
+  }
+
+  .drop-zone {
+    min-height: 52px;
+  }
+}
+
+
+    td {
+      padding: 4px;
+      font-size: 0.8rem;
+    }
+
+    .drop-zone {
+      min-height: 52px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-card">
+    <h1>کاربرگ 11 - مطالعات اجتماعی ششم</h1>
+    <div class="designer">آموزگار: زینب چعباوی راد</div>
+    <div class="subtitle"> مقايسه انرژي ها  </div>
+    <input id="nameInput" type="text" placeholder="نام دانش آموز را وارد کنید" />
+    <button class="btn" onclick="startGame()">شروع بازی 🎮</button>
+  </div>
+</div>
+
+<div id="game">
+  <div class="header">
+    <div class="player-box" id="playerName">دانش آموز:</div>
+    <div class="timer-box" id="timerDisplay">02:00</div>
+    <div class="score-box">امتیاز: <span id="scoreDisplay">0</span></div>
+  </div>
+
+  <div class="helper-bar">
+   توجه : توجه در کامپیوتر بکش و رها کن • در گوشی: اول گزینه را لمس کن، بعد خانه موردنظر را لمس کن
+  </div>
+
+  <div class="chips-area">
+    <div class="chips-title">گزینه ها</div>
+    <div class="chips" id="chipsContainer"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>انرژی</th>
+          <th>مزایا</th>
+          <th>معایب</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="winScreen">
+  <div class="win-decor">🕯️🎉🌸🕯️🎊🕯️</div>
+  <div class="trophy-box">🏆</div>
+  <div class="win-title">آفرین! برنده شدی!</div>
+  <div class="win-score" id="winScore"></div>
+  <div class="win-msg">شما عالی بودید!<br>بیا دوباره بازی کنیم! 🎮</div>
+ <button class="win-btn" type="button" onclick="restartGame()">بازی دوباره</button>
+
+</div>
+
+<div id="loseScreen">
+  <div style="font-size:3rem;">⏰</div>
+  <h2>وقت تمام شد!</h2>
+  <p id="loseMsg"></p>
+  <button class="btn" type="button" onclick="restartGame()">تلاش دوباره</button>
+
+</div>
+
+<script>
+const energyData = [
+  { name: 'نفت', pros: ['انرژی بسیار زیاد'], cons: ['آلودگی هوا', 'تجدیدناپذیر'] },
+  { name: 'خورشیدی', pros: ['رایگان و پاک', 'تجدیدپذیر'], cons: ['هزینه گران', 'وابسته به آب و هوا'] },
+  { name: 'گاز', pros: ['انرژی بسیار زیاد'], cons: ['آلودگی هوا', 'تجدیدناپذیر', 'ذخیره آن تمام می شود'] },
+  { name: 'باد', pros: ['رایگان و پاک', 'تجدیدپذیر'], cons: ['وابسته به آب و هوا', 'هزینه گران'] },
+  { name: 'آب جاری', pros: ['رایگان و پاک', 'تجدیدپذیر'], cons: ['وابسته به آب و هوا', 'هزینه گران'] },
+  { name: 'اتمی', pros: ['انرژی بسیار زیاد'], cons: ['زباله اتمی', 'هزینه گران'] }
+];
+
+const chips = [
+  'انرژی بسیار زیاد',
+  'هزینه گران',
+  'تجدیدپذیر',
+  'تجدیدناپذیر',
+  'آلودگی هوا',
+  'زباله اتمی',
+  'رایگان و پاک',
+  'وابسته به آب و هوا',
+  'ذخیره آن تمام می شود'
+];
+
+const praiseMessages = [
+  'آفرین! خیلی خوب بود 🌟',
+  'عالیه! ادامه بده 👏',
+  'درست جواب دادی! 💐',
+  'خیلی خوب پیش میری 🏆'
+];
+
+const sadMessages = [
+  'این یکی درست نبود 😟',
+  'اشکالی ندارد، دوباره تلاش کن 😢',
+  'یه بار دیگه فکر کن 🙁'
+];
+
+const confettiColors = ['#ff5252', '#ffd54f', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043'];
+const floatEmojis = ['🎉', '🌟', '🏆', '💐', '👏', '🎊', '🕯️', '🥳'];
+
+const WIN_SCORE = 240;
+const SCORE_PER_CORRECT = 20;
+const START_TIME = 120;
+
+let score = 0;
+let timeLeft = START_TIME;
+let timerInterval = null;
+let gameOver = false;
+let draggedChip = null;
+let selectedChip = null;
+let audioCtx = null;
+let answeredKeys = new Set();
+
+document.getElementById('nameInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') startGame();
+});
+function restartGame() {
+  clearInterval(timerInterval);
+  gameOver = false;
+  score = 0;
+  timeLeft = START_TIME;
+  draggedChip = null;
+  selectedChip = null;
+  answeredKeys = new Set();
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  document.getElementById('winScreen').classList.remove('show');
+  document.getElementById('loseScreen').classList.remove('show');
+  document.getElementById('timerDisplay').classList.remove('warning');
+
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('timerDisplay').textContent = '02:00';
+
+  document.querySelectorAll('.feedback, .banner, .confetti-piece, .float-emoji')
+    .forEach(function (element) {
+      element.remove();
+    });
+
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+  document.getElementById('nameInput').value = '';
+  document.getElementById('nameInput').focus();
+}
+
+function startGame() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) {
+    alert('لطفا نام دانش آموز را وارد کنید');
+    return;
+  }
+
+  score = 0;
+  timeLeft = START_TIME;
+  gameOver = false;
+  draggedChip = null;
+  selectedChip = null;
+  answeredKeys = new Set();
+
+  ensureAudio();
+
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('timerDisplay').textContent = '02:00';
+  document.getElementById('playerName').textContent = 'دانش آموز: ' + name;
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+
+  buildChips();
+  buildTable();
+  startTimer();
+}
+
+function buildChips() {
+  const container = document.getElementById('chipsContainer');
+  container.innerHTML = '';
+
+  chips.forEach(function (text) {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = text;
+    chip.draggable = true;
+    chip.dataset.text = text;
+
+    chip.addEventListener('dragstart', function () {
+      draggedChip = text;
+    });
+
+    chip.addEventListener('dragend', function () {
+      draggedChip = null;
+    });
+
+    chip.addEventListener('click', function () {
+      if (gameOver || chip.classList.contains('used')) return;
+      selectChip(chip);
+    });
+
+    chip.addEventListener('touchstart', function (e) {
+      if (gameOver || chip.classList.contains('used')) return;
+      e.preventDefault();
+      selectChip(chip);
+    }, { passive: false });
+
+    container.appendChild(chip);
+  });
+}
+
+function selectChip(chipEl) {
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.classList.remove('selected');
+  });
+  chipEl.classList.add('selected');
+  selectedChip = chipEl.dataset.text;
+}
+
+function buildTable() {
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+
+  energyData.forEach(function (item, index) {
+    const row = document.createElement('tr');
+
+    const nameCell = document.createElement('td');
+    nameCell.textContent = item.name;
+
+    const prosCell = document.createElement('td');
+    const consCell = document.createElement('td');
+
+    prosCell.appendChild(createDropZone(index, 'pros'));
+    consCell.appendChild(createDropZone(index, 'cons'));
+
+    row.appendChild(nameCell);
+    row.appendChild(prosCell);
+    row.appendChild(consCell);
+    body.appendChild(row);
+  });
+}
+
+function createDropZone(energyIndex, type) {
+  const zone = document.createElement('div');
+  zone.className = 'drop-zone';
+  zone.dataset.energy = String(energyIndex);
+  zone.dataset.type = type;
+
+  zone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    zone.classList.add('over');
+  });
+
+  zone.addEventListener('dragleave', function () {
+    zone.classList.remove('over');
+  });
+
+  zone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    zone.classList.remove('over');
+    if (gameOver || !draggedChip) return;
+    handleDrop(zone, draggedChip);
+  });
+
+  zone.addEventListener('click', function () {
+    if (gameOver || !selectedChip) return;
+    handleDrop(zone, selectedChip);
+  });
+
+  zone.addEventListener('touchstart', function (e) {
+    if (gameOver || !selectedChip) return;
+    e.preventDefault();
+    zone.classList.add('active');
+    handleDrop(zone, selectedChip);
+    setTimeout(function () {
+      zone.classList.remove('active');
+    }, 200);
+  }, { passive: false });
+
+  return zone;
+}
+
+function handleDrop(zone, text) {
+  if (gameOver || !text) return;
+
+  const energyIndex = Number(zone.dataset.energy);
+  const type = zone.dataset.type;
+  const validAnswers = energyData[energyIndex][type];
+  const answerKey = energyIndex + '|' + type + '|' + text;
+
+  if (!validAnswers.includes(text)) {
+    showFeedback('😢');
+    showBanner(randomItem(sadMessages), 'bad');
+    playError();
+    document.body.classList.add('flash-red');
+    setTimeout(function () {
+      document.body.classList.remove('flash-red');
+    }, 450);
+    clearSelection();
+    return;
+  }
+
+  if (answeredKeys.has(answerKey)) {
+    clearSelection();
+    return;
+  }
+
+  answeredKeys.add(answerKey);
+
+  const placed = document.createElement('div');
+  placed.className = 'placed-chip correct';
+  placed.textContent = text;
+  zone.appendChild(placed);
+
+  score += SCORE_PER_CORRECT;
+  if (score > WIN_SCORE) score = WIN_SCORE;
+
+  document.getElementById('scoreDisplay').textContent = String(score);
+
+  showFeedback('✅');
+  showBanner(randomItem(praiseMessages), 'good');
+  playSuccess();
+
+  disableUsedChipIfNeeded(text);
+  clearSelection();
+
+  if (score >= WIN_SCORE) {
+    endGame();
+  }
+}
+
+function disableUsedChipIfNeeded(text) {
+  const chipEls = Array.from(document.querySelectorAll('.chip'));
+  const sameTextChips = chipEls.filter(function (el) {
+    return el.dataset.text === text && !el.classList.contains('used');
+  });
+
+  const totalNeeded = countHowManyNeeded(text);
+  const totalUsed = countHowManyAnswered(text);
+
+  if (totalUsed >= totalNeeded) {
+    sameTextChips.forEach(function (el) {
+      el.classList.add('used');
+      el.classList.remove('selected');
+      el.draggable = false;
+    });
+  }
+}
+
+function countHowManyNeeded(text) {
+  let total = 0;
+  energyData.forEach(function (item) {
+    item.pros.forEach(function (v) {
+      if (v === text) total++;
+    });
+    item.cons.forEach(function (v) {
+      if (v === text) total++;
+    });
+  });
+  return total;
+}
+
+function countHowManyAnswered(text) {
+  let total = 0;
+  answeredKeys.forEach(function (key) {
+    if (key.endsWith('|' + text)) total++;
+  });
+  return total;
+}
+
+function clearSelection() {
+  draggedChip = null;
+  selectedChip = null;
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.classList.remove('selected');
+  });
+}
+
+function endGame() {
+  if (gameOver) return;
+  gameOver = true;
+  clearInterval(timerInterval);
+  document.getElementById('timerDisplay').classList.remove('warning');
+
+  const name = document.getElementById('nameInput').value.trim() || 'دانش آموز';
+  document.getElementById('winScore').innerHTML = name + ' عزیز<br>امتیاز نهایی تو: ' + score + ' از 240';
+
+  document.getElementById('winScreen').classList.add('show');
+
+  playWinMusic();
+  speakPraise('آفرین. شما برنده شدی. تو جام را بردی. خیلی عالی بودی.');
+  launchConfetti(120);
+  launchFloatEmojis(24);
+
+  setTimeout(function () {
+    launchConfetti(80);
+    launchFloatEmojis(14);
+  }, 1200);
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+
+  timerInterval = setInterval(function () {
+    if (gameOver) return;
+
+    timeLeft--;
+    updateTimerDisplay();
+
+    if (timeLeft <= 20) {
+      document.getElementById('timerDisplay').classList.add('warning');
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      gameOver = true;
+      showLoseScreen();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const min = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const sec = String(timeLeft % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = min + ':' + sec;
+}
+
+function showLoseScreen() {
+  const name = document.getElementById('nameInput').value.trim() || 'دانش آموز';
+  document.getElementById('loseMsg').textContent = name + ' عزیز، امتیاز تو ' + score + ' شد. دوباره تلاش کن.';
+  document.getElementById('loseScreen').classList.add('show');
+  speakPraise('وقت تمام شد. دوباره تلاش کن.');
+}
+
+function showFeedback(emoji) {
+  const el = document.createElement('div');
+  el.className = 'feedback';
+  el.textContent = emoji;
+  document.body.appendChild(el);
+  setTimeout(function () {
+    el.remove();
+  }, 900);
+}
+
+function showBanner(text, type) {
+  const banner = document.createElement('div');
+  banner.className = 'banner ' + type;
+  banner.textContent = text;
+  document.body.appendChild(banner);
+  setTimeout(function () {
+    banner.remove();
+  }, 2200);
+}
+
+function randomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  } catch (e) {}
+}
+
+function beep(freq, duration, type, volume) {
+  if (!audioCtx) return;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  gain.gain.value = volume || 0.08;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playSuccess() {
+  ensureAudio();
+  setTimeout(function () { beep(700, 0.12, 'sine', 0.09); }, 0);
+  setTimeout(function () { beep(920, 0.16, 'sine', 0.09); }, 90);
+}
+
+function playError() {
+  ensureAudio();
+  setTimeout(function () { beep(220, 0.12, 'square', 0.09); }, 0);
+  setTimeout(function () { beep(160, 0.18, 'square', 0.09); }, 90);
+}
+
+function playWinMusic() {
+  ensureAudio();
+  const notes = [523, 659, 784, 1046, 1318];
+  notes.forEach(function (note, i) {
+    setTimeout(function () {
+      beep(note, 0.25, 'triangle', 0.12);
+    }, i * 170);
+  });
+}
+
+function speakPraise(text) {
+  if (!('speechSynthesis' in window)) return;
+
+  try {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'fa-IR';
+    utter.rate = 0.9;
+    utter.pitch = 1.1;
+    utter.volume = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function launchConfetti(count) {
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = randomItem(confettiColors);
+    piece.style.width = (7 + Math.random() * 7) + 'px';
+    piece.style.height = (7 + Math.random() * 7) + 'px';
+    piece.style.animationDuration = (2 + Math.random() * 2.8) + 's';
+    document.body.appendChild(piece);
+
+    setTimeout(function () {
+      piece.remove();
+    }, 5200);
+  }
+}
+
+function launchFloatEmojis(count) {
+  for (let i = 0; i < count; i++) {
+    const emoji = document.createElement('div');
+    emoji.className = 'float-emoji';
+    emoji.textContent = randomItem(floatEmojis);
+    emoji.style.left = (5 + Math.random() * 90) + 'vw';
+    emoji.style.bottom = '-25px';
+    emoji.style.animationDuration = (3 + Math.random() * 2) + 's';
+    document.body.appendChild(emoji);
+
+    setTimeout(function () {
+      emoji.remove();
+    }, 5200);
+  }
+}
+</script>
+</body>
+</html>
